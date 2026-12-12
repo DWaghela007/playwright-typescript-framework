@@ -43,6 +43,20 @@ jobs:
       - name: Run tests
         run: npx playwright test
 
+      - uses: actions/setup-python@v7
+        if: ${{ !cancelled() }}
+        with:
+          python-version: '3.13'
+
+      - name: Grow the test garden
+        if: ${{ !cancelled() }}
+        continue-on-error: true # a visual extra: never block the pipeline
+        run: |
+          pip install --quiet git+https://github.com/DWaghela007/test-garden@main
+          test-garden test-results/results.json \
+            -o playwright-report/garden.gif --poster playwright-report/garden.png \
+            --subtitle "CI run #${{ github.run_number }} · commit ${GITHUB_SHA::7} · stem height = test duration"
+
       - name: Upload HTML report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

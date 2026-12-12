@@ -23,6 +23,14 @@ It tests **[Sauce Demo](https://www.saucedemo.com)**, a public e-commerce app bu
 | **Stability** | Verified with `--repeat-each=3` across all browsers: 313 / 313 passed, 0 flaky |
 | **Pipeline** | Every push, every PR, nightly regression at 03:30 UTC, and on demand |
 
+## The latest run, as a garden
+
+Every CI run also grows a **[Test Garden](https://github.com/DWaghela007/test-garden)**: one flower per test, one bed per browser. Passing tests bloom, failures wilt, flaky tests flicker, and known defects carry a ladybug.
+
+<a href="https://dwaghela007.github.io/playwright-typescript-framework/garden.gif"><img src="https://dwaghela007.github.io/playwright-typescript-framework/garden.png" width="100%" alt="Test Garden of the latest CI run: one flower bed per browser, blooming flowers for passing tests and ladybugs on the documented known defects." /></a>
+
+<sub>Updated automatically by CI. Click for the animated version.</sub>
+
 ## What this demonstrates
 
 - **Page Object Model** with **custom fixtures**: specs receive ready-made pages (`loginPage`, `cartPage`, …), so tests read like test cases.
