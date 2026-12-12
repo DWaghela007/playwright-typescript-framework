@@ -1,0 +1,98 @@
+# Playwright + TypeScript E2E Framework
+
+[![Playwright Tests](https://github.com/DWaghela007/playwright-typescript-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/DWaghela007/playwright-typescript-framework/actions/workflows/playwright.yml)
+[![Live test report](https://img.shields.io/badge/Live_report-GitHub_Pages-2EAD33?logo=playwright&logoColor=white)](https://dwaghela007.github.io/playwright-typescript-framework/)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Browsers](https://img.shields.io/badge/Browsers-Chromium_·_Firefox_·_WebKit_·_Mobile-555)
+
+A production-style end-to-end test framework built the way I set up automation for real teams:
+readable specs, reusable page objects, data-driven coverage, cross-browser CI and a published report.
+
+It tests **[Sauce Demo](https://www.saucedemo.com)**, a public e-commerce app built for automation practice.
+
+**▶ [Open the latest test report](https://dwaghela007.github.io/playwright-typescript-framework/)**, published automatically by CI after every run.
+
+---
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Coverage** | Login & session security · product catalog & sorting · cart · checkout & order maths |
+| **Scale** | 26 scenarios × 4 browser projects = 104 test runs per pipeline |
+| **Stability** | Verified with `--repeat-each=3` across all browsers: 313 / 313 passed, 0 flaky |
+| **Pipeline** | Every push, every PR, nightly regression at 03:30 UTC, and on demand |
+
+## What this demonstrates
+
+- **Page Object Model** with **custom fixtures**: specs receive ready-made pages (`loginPage`, `cartPage`, …), so tests read like test cases.
+- **Data-driven testing**: negative login cases, checkout validation and sort orders are tables, not copy-pasted tests.
+- **Authenticate once, reuse everywhere**: a setup project logs in and saves the session; all browsers start already signed in.
+- **Business-logic assertions**: checkout verifies *item total + 8% tax = grand total* from first principles, not by copying the UI's numbers.
+- **Test tagging**: `@smoke`, `@regression`, `@critical`, `@e2e`, `@security`, `@known-defect` for targeted runs.
+- **Known-defect tracking**: the app ships deliberate bugs. They are documented as `test.fail()` with a `defect` annotation, so the suite stays green while a bug exists and alerts the team the moment it is fixed.
+- **Flake-resistant by design** (see below): outcome-verified actions instead of sleeps or blind retries.
+- **CI/CD**: GitHub Actions with type-checking, retries with traces on CI, report artifacts, and the HTML report deployed to GitHub Pages.
+
+## Engineering for zero flakiness
+
+While stress-testing the suite, WebKit occasionally failed under parallel load. Instead of adding sleeps or retries, I traced each failure to its root cause:
+
+| Symptom (from traces) | Root cause | Fix |
+| --- | --- | --- |
+| Removed cart item "came back" | After a page load, the app restores the cart from `localStorage` in a React effect, overwriting an early action | `settle()` waits two animation frames after load, the point where React has flushed its effects |
+| "First Name is required" after typing it | The form re-rendered and discarded typed input | `fillVerified()` checks each value stuck before submitting |
+| Menu click silently ignored | Early click dropped; the "visible" check was not proof the menu opened | `clickUntil()` retries only until a real outcome is observed (`aria-hidden="false"`) |
+| A known-defect test passed on Firefox | It checked images before any rendered: zero images counted as "all unique" | Guard assertion on the expected count first |
+
+The last one matters most: **a test that passes when it should not is worse than a failing one.**
+
+## Project structure
+
+```
+├── .github/workflows/playwright.yml   # CI: test → publish report to GitHub Pages
+├── data/                              # Test data: users, products, customers
+├── fixtures/                          # Custom fixtures + saved-session path
+├── pages/                             # Page objects: Login, Inventory, Cart, Checkout
+├── tests/
+│   ├── auth.setup.ts                  # Logs in once, saves session
+│   ├── login.spec.ts                  # Valid/invalid login, logout, protected routes
+│   ├── inventory.spec.ts              # Catalog, 4 sort orders, cart badge, product detail
+│   ├── cart.spec.ts                   # Contents, persistence, removal, navigation
+│   ├── checkout.spec.ts               # E2E purchase, order maths, validation, cancel
+│   └── known-defects.spec.ts          # Documented app bugs (test.fail)
+├── utils/                             # Outcome-verified actions, money & id helpers
+└── playwright.config.ts               # Projects, reporters, retries, traces
+```
+
+## Run it locally
+
+```bash
+npm ci
+npx playwright install
+
+npm test                  # everything, all browsers
+npm run test:smoke        # @smoke only
+npm run test:regression   # @regression only
+npm run test:chromium     # one browser
+npm run test:headed       # watch it run
+npm run test:ui           # Playwright UI mode
+npm run report            # open the last HTML report
+```
+
+> The Sauce Demo accounts (`standard_user` / `secret_sauce`, etc.) are public demo credentials shown on the site itself.
+> The password can be overridden with the `SAUCE_PASSWORD` environment variable, as you would with CI secrets.
+
+## Test design
+
+| Area | Scenarios |
+| --- | --- |
+| **Login** | Valid login · locked-out user · wrong password · empty username · empty password · logout ends session · protected pages redirect |
+| **Catalog** | All products have name & price · sort A→Z, Z→A, price ↑, price ↓ · add/remove updates badge · detail page matches catalog price |
+| **Cart** | Shows added items · survives reload · removal updates list & badge · continue shopping keeps cart |
+| **Checkout** | Full purchase journey (with steps) · subtotal/tax/total maths · first name / last name / postcode required · cancel keeps items |
+| **Known defects** | `problem_user`: identical product images · sort dropdown has no effect |
+
+---
+
+Built by **[Dhaval Vaghela](https://github.com/DWaghela007)**, QA Manager · PSM I · ISTQB CTFL.
