@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "runs": [
+  {
+   "run_id": "49005866470",
+   "started_at": "2026-12-12T17:48:03Z",
+   "total": 104,
+   "passed": 104,
+   "failed": 0,
+   "flaky": 0,
+   "skipped": 0,
+   "interrupted": false,
+   "flaky_tests": [],
+   "failed_tests": []
+  },
+  {
+   "run_id": "49006201823",
+   "started_at": "2026-12-12T17:52:31Z",
+   "total": 104,
+   "passed": 104,
+   "failed": 0,
+   "flaky": 0,
+   "skipped": 0,
+   "interrupted": false,
+   "flaky_tests": [],
+   "failed_tests": []
+  },
+  {
+   "run_id": "49009022076",
+   "started_at": "2026-12-12T18:18:32Z",
+   "total": 104,
+   "passed": 104,
+   "failed": 0,
+   "flaky": 0,
+   "skipped": 0,
+   "interrupted": false,
+   "flaky_tests": [],
+   "failed_tests": []
+  }
+ ]
+}
