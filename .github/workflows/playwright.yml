@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # the weather station pushes its log to the weather-data branch
   pages: write
   id-token: write
 
@@ -56,6 +56,23 @@ jobs:
           test-garden test-results/results.json \
             -o playwright-report/garden.gif --poster playwright-report/garden.png \
             --subtitle "CI run #${{ github.run_number }} · commit ${GITHUB_SHA::7} · stem height = test duration"
+
+      - name: Update the weather station
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        continue-on-error: true # a visual extra: never block the pipeline
+        run: |
+          pip install --quiet git+https://github.com/DWaghela007/test-weather-station@main
+          git fetch --quiet --depth=1 origin weather-data
+          git worktree add --quiet weather-data FETCH_HEAD
+          weather-station update test-results/results.json --history weather-data/history.json \
+            --out-dir playwright-report/weather --run-id "${{ github.run_id }}" \
+            --name "${{ github.event.repository.name }}" --kicker "LIVE · REDRAWN AFTER EVERY CI RUN"
+          cp weather-data/history.json playwright-report/weather/history.json
+          cd weather-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          git commit --quiet -m "Weather: run #${{ github.run_number }}" && git push --quiet origin HEAD:weather-data
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}

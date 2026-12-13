@@ -31,6 +31,15 @@ Every CI run also grows a **[Test Garden](https://github.com/DWaghela007/test-ga
 
 <sub>Updated automatically by CI. Click for the animated version.</sub>
 
+## The forecast, night after night
+
+A run tells you about today. The **[Test Weather Station](https://github.com/DWaghela007/test-weather-station)** logs every run on main and turns the trend into weather: flaky tests bring clouds, failures bring rain. It forecasts tomorrow's chance of rain and names the tests most likely to turn flaky next. The log lives on the [`weather-data`](https://github.com/DWaghela007/playwright-typescript-framework/tree/weather-data) branch.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://dwaghela007.github.io/playwright-typescript-framework/weather/weather-dark.svg" />
+  <img src="https://dwaghela007.github.io/playwright-typescript-framework/weather/weather-light.svg" width="100%" alt="Live weather card for this framework, redrawn after every CI run: today's weather, tomorrow's forecast with a chance of rain, a flaky-test watch list and a 14-day strip." />
+</picture>
+
 ## What this demonstrates
 
 - **Page Object Model** with **custom fixtures**: specs receive ready-made pages (`loginPage`, `cartPage`, …), so tests read like test cases.
