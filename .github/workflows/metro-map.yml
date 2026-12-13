@@ -1,0 +1,50 @@
+name: Pipeline metro map
+
+# Redraws the metro map of "Playwright Tests" once a run has finished (a run can't
+# draw its own final state while it is still running). Never blocks the tests.
+on:
+  workflow_run:
+    workflows: ["Playwright Tests"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: # draws the latest completed run on main
+
+permissions:
+  contents: write # push the map to the pipeline-map branch
+  actions: read   # read the run's jobs and steps
+
+concurrency:
+  group: metro-map
+  cancel-in-progress: true
+
+jobs:
+  map:
+    name: Redraw the metro map
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Draw the run
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          pip install --quiet git+https://github.com/DWaghela007/pipeline-metro-map@main
+          if [ -n "$RUN_ID" ]; then which="--run-id $RUN_ID"; else which="--workflow playwright.yml --branch main"; fi
+          metro-map fetch --repo "$GITHUB_REPOSITORY" $which -o map/run.json
+          metro-map render map/run.json --out-dir map --kicker "LIVE · REDRAWN AFTER EVERY CI RUN"
+
+      - name: Publish to the pipeline-map branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd map
+          git init -q -b pipeline-map
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Metro map of the latest Playwright Tests run"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pipeline-map

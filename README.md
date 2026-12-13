@@ -40,6 +40,15 @@ A run tells you about today. The **[Test Weather Station](https://github.com/DWa
   <img src="https://dwaghela007.github.io/playwright-typescript-framework/weather/weather-light.svg" width="100%" alt="Live weather card for this framework, redrawn after every CI run: today's weather, tomorrow's forecast with a chance of rain, a flaky-test watch list and a 14-day strip." />
 </picture>
 
+## The road to production
+
+Every finished run is also redrawn as a **[Pipeline Metro Map](https://github.com/DWaghela007/pipeline-metro-map)**. Each job is a line and each step is a station, with its time underneath. The train either arrives at *Deploy pages* or stops at the red signal of the first failed step, and the slowest stop is circled. A [second workflow](.github/workflows/metro-map.yml) draws it once the tests finish and keeps it on the [`pipeline-map`](https://github.com/DWaghela007/playwright-typescript-framework/tree/pipeline-map) branch.
+
+<a href="https://github.com/DWaghela007/playwright-typescript-framework/actions/workflows/playwright.yml"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DWaghela007/playwright-typescript-framework/pipeline-map/metro-dark.svg" />
+  <img src="https://raw.githubusercontent.com/DWaghela007/playwright-typescript-framework/pipeline-map/metro-light.svg" width="100%" alt="Live metro map of the latest CI run: the E2E line through checkout, installs, type check, the cross-browser test run and the reports, then an interchange to the Publish report line, with step times and the slowest stop circled." />
+</picture></a>
+
 ## What this demonstrates
 
 - **Page Object Model** with **custom fixtures**: specs receive ready-made pages (`loginPage`, `cartPage`, …), so tests read like test cases.
