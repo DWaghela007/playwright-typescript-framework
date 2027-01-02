@@ -300,6 +300,18 @@
    "interrupted": false,
    "flaky_tests": [],
    "failed_tests": []
+  },
+  {
+   "run_id": "53246658371",
+   "started_at": "2027-01-02T04:14:13Z",
+   "total": 104,
+   "passed": 104,
+   "failed": 0,
+   "flaky": 0,
+   "skipped": 0,
+   "interrupted": false,
+   "flaky_tests": [],
+   "failed_tests": []
   }
  ]
 }
